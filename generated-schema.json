@@ -1,0 +1,60 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://khidi.online.ge/#alika",
+      "name": "Alika Beriashvili",
+      "alternateName": "ალიკა ბერიაშვილი",
+      "email": "ssa.company333@gmail.com",
+      "url": "https://khidi.online.ge/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://khidi.online.ge/#shako",
+      "name": "Shako Chitashvili",
+      "alternateName": "შაკო ჭიტაშვილი",
+      "email": "ssa.company333@gmail.com",
+      "url": "https://khidi.online.ge/"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://khidi.online.ge/#website",
+      "url": "https://khidi.online.ge",
+      "name": "Khidi",
+      "alternateName": ["ხიდი", "Khidi AAC"],
+      "inLanguage": ["ka", "en"],
+      "publisher": { "@id": "https://khidi.online.ge/#alika" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://khidi.online.ge/#webpage",
+      "url": "https://khidi.online.ge/",
+      "name": "Khidi — AAC აპლიკაცია აუტიზმისთვის",
+      "inLanguage": "ka",
+      "isPartOf": { "@id": "https://khidi.online.ge/#website" },
+      "about": { "@id": "https://khidi.online.ge/#app" },
+      "author": [
+        { "@id": "https://khidi.online.ge/#alika" },
+        { "@id": "https://khidi.online.ge/#shako" }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://khidi.online.ge/#app",
+      "name": "Khidi",
+      "alternateName": ["ხიდი", "Khidi AAC"],
+      "disambiguatingDescription": "Georgian-language AAC (augmentative and alternative communication) app with Georgian text-to-speech for autistic and non-verbal people. Not the KHIDI nightclub in Tbilisi.",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "Android, Web",
+      "inLanguage": "ka",
+      "url": "https://khidi.online.ge/",
+      "image": "https://khidi.online.ge/og.png",
+      "author": [
+        { "@id": "https://khidi.online.ge/#alika" },
+        { "@id": "https://khidi.online.ge/#shako" }
+      ],
+      "publisher": { "@id": "https://khidi.online.ge/#alika" }
+    }
+  ]
+}
