@@ -27,6 +27,8 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
     description: text.description,
     keywords: page === "home" ? t.meta.keywords : undefined,
     applicationName: site.name,
+    authors: [{ name: "Alika Beriashvili" }, { name: "Shako Chitashvili" }],
+    creator: "Alika Beriashvili, Shako Chitashvili",
     alternates: {
       canonical: url,
       languages: {
@@ -70,7 +72,25 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
 export function homeJsonLd(lang: Lang) {
   const t = getDict(lang);
   const home = absoluteUrl(routes[lang].home);
-  const org = { "@type": "Organization", "@id": `${site.url}/#org`, name: site.name, url: site.url, logo: absoluteUrl("/icon-512.png"), email: site.email, sameAs: site.social };
+  const makers = [
+    {
+      "@type": "Person",
+      "@id": `${site.url}/#alika`,
+      name: "Alika Beriashvili",
+      alternateName: "ალიკა ბერიაშვილი",
+      email: site.email,
+      url: site.url,
+    },
+    {
+      "@type": "Person",
+      "@id": `${site.url}/#shako`,
+      name: "Shako Chitashvili",
+      alternateName: "შაკო ჭიტაშვილი",
+      email: site.email,
+      url: site.url,
+    },
+  ];
+  const makerRefs = makers.map((m) => ({ "@id": m["@id"] }));
 
   const app: Record<string, unknown> = {
     "@type": "SoftwareApplication",
@@ -81,10 +101,11 @@ export function homeJsonLd(lang: Lang) {
     description: t.meta.homeDescription,
     applicationCategory: "CommunicationApplication",
     operatingSystem: "Android, Web",
-    inLanguage: ["ka", "en"],
+    inLanguage: "ka",
     url: home,
     image: absoluteUrl("/og.png"),
-    publisher: { "@id": `${site.url}/#org` },
+    author: makerRefs,
+    publisher: { "@id": `${site.url}/#alika` },
     audience: { "@type": "Audience", audienceType: lang === "ka" ? "აუტიზმის მქონე ადამიანები, ოჯახები, მასწავლებლები" : "Autistic people, families, teachers and therapists" },
     featureList: t.meta.appFeatures.join(", "),
   };
@@ -93,8 +114,19 @@ export function homeJsonLd(lang: Lang) {
   }
 
   const graph: Record<string, unknown>[] = [
-    org,
-    { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, alternateName: ["ხიდი", "Khidi AAC"], inLanguage: lang, publisher: { "@id": `${site.url}/#org` } },
+    ...makers,
+    { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, alternateName: ["ხიდი", "Khidi AAC"], inLanguage: ["ka", "en"], publisher: { "@id": `${site.url}/#alika` } },
+    {
+      "@type": "WebPage",
+      "@id": `${home}#webpage`,
+      url: home,
+      name: t.meta.homeTitle,
+      description: t.meta.homeDescription,
+      inLanguage: lang,
+      isPartOf: { "@id": `${site.url}/#website` },
+      about: { "@id": `${home}#app` },
+      author: makerRefs,
+    },
     app,
   ];
 
@@ -115,13 +147,33 @@ export function homeJsonLd(lang: Lang) {
 
 export function breadcrumbJsonLd(lang: Lang, page: Exclude<PageKey, "home">) {
   const t = getDict(lang);
-  const name = { print: t.print.title, privacy: t.privacy.title, terms: t.terms.title }[page];
+  const url = absoluteUrl(routes[lang][page]);
+  const text = {
+    print: { name: t.print.title, description: t.meta.printDescription },
+    privacy: { name: t.privacy.title, description: t.meta.privacyDescription },
+    terms: { name: t.terms.title, description: t.meta.termsDescription },
+  }[page];
   return {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: site.name, item: absoluteUrl(routes[lang].home) },
-      { "@type": "ListItem", position: 2, name, item: absoluteUrl(routes[lang][page]) },
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: text.name,
+        description: text.description,
+        inLanguage: lang,
+        isPartOf: { "@id": `${site.url}/#website` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: site.name, item: absoluteUrl(routes[lang].home) },
+          { "@type": "ListItem", position: 2, name: text.name, item: url },
+        ],
+      },
     ],
   };
 }

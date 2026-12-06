@@ -11,17 +11,16 @@ const pages: { key: PageKey; priority: number; changeFrequency: "weekly" | "mont
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return pages.flatMap(({ key, priority, changeFrequency }) =>
     (["ka", "en"] as const).map((lang) => ({
       url: absoluteUrl(routes[lang][key]),
-      lastModified,
       changeFrequency,
       priority: lang === "ka" ? priority : Math.round(priority * 9) / 10,
       alternates: {
         languages: {
           ka: absoluteUrl(routes.ka[key]),
           en: absoluteUrl(routes.en[key]),
+          "x-default": absoluteUrl(routes.ka[key]),
         },
       },
     })),

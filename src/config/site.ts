@@ -3,7 +3,7 @@ export const site = {
   name: "Khidi",
   // Production address of the website. Used for canonical links, sitemap and social previews.
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://khidi.online.ge").replace(/\/$/, ""),
-  email: "hello@example.com",
+  email: "ssa.company333@gmail.com",
   // Replace with the real store pages once the app is published.
   stores: {
     ios: "https://apps.apple.com/",

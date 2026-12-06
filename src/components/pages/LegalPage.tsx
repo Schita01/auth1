@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { routes, site, type Lang } from "@/config/site";
 import { getDict } from "@/content";
-import { showPlaceholders } from "@/lib/photos";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -47,7 +46,6 @@ export function LegalPage({ lang, page }: { lang: Lang; page: LegalKey }) {
           </nav>
           <h1>{p.title}</h1>
           <p className="muted">{p.updated}</p>
-          {showPlaceholders && <p className="draft-note">{p.draft}</p>}
           {p.intro.map((para) => (
             <p key={para}>
               <RichText text={para} />

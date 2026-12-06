@@ -1,14 +1,20 @@
 # Khidi (ხიდი)
 
-> Khidi is a Georgian-language AAC (augmentative and alternative communication) app for autistic and non-verbal children and adults. Users tap pictures to build a sentence, and Khidi speaks it aloud in Georgian with its own Georgian text-to-speech voice. Available on the web; Android coming via Google Play. Not related to the KHIDI nightclub in Tbilisi.
+> Khidi is a Georgian-language AAC (augmentative and alternative communication) app made by Alika Beriashvili and Shako Chitashvili for autistic and non-verbal children and adults. Users tap pictures to build a sentence, and Khidi speaks it aloud in Georgian. It is a one-time paid app on Google Play and the App Store, with a website in Georgian and English. It is not the KHIDI nightclub in Tbilisi.
 
-Khidi (ხიდი) არის ქართულენოვანი ალტერნატიული კომუნიკაციის (AAC) აპლიკაცია აუტიზმის მქონე და არავერბალური ბავშვებისა და მოზრდილებისთვის.
+Khidi (ხიდი) არის ქართულენოვანი ალტერნატიული კომუნიკაციის (AAC) აპლიკაცია აუტიზმის მქონე და არავერბალური ბავშვებისა და მოზრდილებისთვის. ავტორები: ალიკა ბერიაშვილი და შაკო ჭიტაშვილი.
 
 ## Main pages
 - [Khidi — Georgian home page](https://khidi.online.ge/): what the app does, who it is for, how to start
 - [Khidi — English home page](https://khidi.online.ge/en/): English version
-- [Printable cards](https://khidi.online.ge/print/): printable picture cards
+- [Printable cards (Georgian)](https://khidi.online.ge/print/): free printable picture board
+- [Printable cards (English)](https://khidi.online.ge/en/print/): English version of the printable board
 
 ## Policies
-- [Privacy policy](https://khidi.online.ge/privacy/)
-- [Terms](https://khidi.online.ge/terms/)
+- [Privacy policy (Georgian)](https://khidi.online.ge/privacy/)
+- [Privacy policy (English)](https://khidi.online.ge/en/privacy/)
+- [Terms (Georgian)](https://khidi.online.ge/terms/)
+- [Terms (English)](https://khidi.online.ge/en/terms/)
+
+## Contact
+- Support email: ssa.company333@gmail.com

@@ -83,7 +83,7 @@ export function StoreBadge({ id, t, href }: { id: StoreId; t: Dict["badges"]; hr
   );
 }
 
-export function StoreBadges({ t, webHref, include = ["web", "ios", "android", "windows"] }: { t: Dict["badges"]; webHref?: string; include?: StoreId[] }) {
+export function StoreBadges({ t, webHref, include = ["web", "ios", "android"] }: { t: Dict["badges"]; webHref?: string; include?: StoreId[] }) {
   return (
     <div className="badge-row">
       {include.map((id) => (

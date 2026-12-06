@@ -54,7 +54,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 {t.hero.title} <span className="accent">{t.hero.titleAccent}</span>
               </h1>
               <p className="lead">{t.hero.lead}</p>
-              <StoreBadges t={t.badges} include={["ios", "android", "windows"]} />
+              <StoreBadges t={t.badges} include={["ios", "android"]} />
             </div>
             {heroPhoto && <HeroVisual photo={heroPhoto} photoAlt={t.hero.photoAlt} />}
           </div>
