@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Dict } from "@/content";
-import { site } from "@/config/site";
+import { site, type Lang } from "@/config/site";
 import { Icon } from "@/components/Icon";
 import { DownloadButton } from "@/components/DownloadButton";
 import { LogoMark } from "./Logo";
+import { ProfileLink } from "./ProfileLink";
 
 type Props = { nav: Dict["nav"]; badges: Dict["badges"]; home: string; otherHref: string; otherLang: string };
 
 export function Header({ nav, badges, home, otherHref, otherLang }: Props) {
+  const lang: Lang = otherLang === "en" ? "ka" : "en";
   return (
     <header className="site-header">
       <a className="skip" href="#main">
@@ -24,6 +26,7 @@ export function Header({ nav, badges, home, otherHref, otherLang }: Props) {
             <Icon name="globe" size={18} />
             <span>{nav.otherLang}</span>
           </a>
+          <ProfileLink lang={lang} label={nav.account} signedInLabel={nav.accountSignedIn} />
           <DownloadButton nav={nav} badges={badges} />
         </div>
       </div>

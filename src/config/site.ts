@@ -4,6 +4,17 @@ export const site = {
   // Production address of the website. Used for canonical links, sitemap and social previews.
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://khidi.online.ge").replace(/\/$/, ""),
   email: "ssa.company333@gmail.com",
+  operator: {
+    idCode: "45101037322",
+    ka: {
+      name: "ინდივიდუალური მეწარმე (ი/მ) ალიკა ბერიაშვილი",
+      address: "საქართველო, ყვარლის რაიონი, სოფ. საბუე",
+    },
+    en: {
+      name: "Individual Entrepreneur (IE) Alika Beriashvili",
+      address: "Village Sabue, Kvareli District, Georgia",
+    },
+  },
   // Replace with the real store pages once the app is published.
   stores: {
     ios: "https://apps.apple.com/",
