@@ -1939,16 +1939,18 @@ html[lang="ka"] .prose h1 {
 }
 
 .account-head-copy {
+  flex: 1;
   min-width: 0;
 }
 
 .account-head-copy h1 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.38rem, 2.4vw, 1.7rem);
+  font-size: clamp(1.12rem, 1.1vw + 0.95rem, 1.42rem);
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: wrap;
 }
 
 .account-lead {
@@ -2884,6 +2886,10 @@ html[lang="ka"] .prose h1 {
 }
 
 @media (max-width: 640px) {
+  .account-head-copy h1 {
+    font-size: clamp(1.05rem, 4.2vw, 1.28rem);
+  }
+
   .account-card-head {
     padding: 1.35rem 1.25rem 1.1rem;
   }
