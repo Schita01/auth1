@@ -10,7 +10,12 @@ const bootScript = `(function(){document.documentElement.classList.add("js");})(
 
 export function RootShell({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={lang} className={`${rubik.variable} ${notoGeorgian.variable} ${datebashvili.variable} ${dynaPuff.variable}`} suppressHydrationWarning>
+    <html
+      lang={lang}
+      data-scroll-behavior="smooth"
+      className={`${rubik.variable} ${notoGeorgian.variable} ${datebashvili.variable} ${dynaPuff.variable}`}
+      suppressHydrationWarning
+    >
       {/* eslint-disable-next-line @next/next/no-head-element -- App Router root layouts own <head>. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />

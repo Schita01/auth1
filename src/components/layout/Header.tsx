@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { Dict } from "@/content";
 import { site, type Lang } from "@/config/site";
+import { accountCopy } from "@/content/account";
 import { Icon } from "@/components/Icon";
-import { DownloadButton } from "@/components/DownloadButton";
 import { LogoMark } from "./Logo";
+import { MobileMenu } from "./MobileMenu";
 import { ProfileLink } from "./ProfileLink";
 
-type Props = { nav: Dict["nav"]; badges: Dict["badges"]; home: string; otherHref: string; otherLang: string };
+type Props = { nav: Dict["nav"]; badges?: Dict["badges"]; home: string; otherHref: string; otherLang: string };
 
-export function Header({ nav, badges, home, otherHref, otherLang }: Props) {
+export function Header({ nav, home, otherHref, otherLang }: Props) {
   const lang: Lang = otherLang === "en" ? "ka" : "en";
   return (
     <header className="site-header">
@@ -26,9 +27,27 @@ export function Header({ nav, badges, home, otherHref, otherLang }: Props) {
             <Icon name="globe" size={18} />
             <span>{nav.otherLang}</span>
           </a>
-          <ProfileLink lang={lang} label={nav.account} signedInLabel={nav.accountSignedIn} />
-          <DownloadButton nav={nav} badges={badges} />
+          <ProfileLink
+            lang={lang}
+            signedInLabel={nav.accountSignedIn}
+            registerLabel={nav.register}
+            loginLabel={nav.login}
+          />
         </div>
+
+        <MobileMenu
+          lang={lang}
+          home={home}
+          otherHref={otherHref}
+          otherLang={otherLang}
+          otherLangLabel={nav.otherLangLabel}
+          otherLangText={nav.otherLang}
+          homeLabel={accountCopy[lang].home}
+          signedInLabel={nav.accountSignedIn}
+          registerLabel={nav.register}
+          loginLabel={nav.login}
+          closeLabel={nav.close}
+        />
       </div>
     </header>
   );

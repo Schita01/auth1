@@ -63,11 +63,13 @@ export function ForgotPage({ lang }: { lang: Lang }) {
   );
 }
 
-export function ResetPage({ lang, token }: { lang: Lang; token: string }) {
+export function ResetPage({ lang, token }: { lang: Lang; token?: string }) {
   const c = accountCopy[lang];
   return (
-    <AccountShell lang={lang} path="/reset-password/demo" title={c.resetTitle} lead={c.resetLead} icon="lock">
-      <ResetForm lang={lang} token={token} />
+    <AccountShell lang={lang} path="/reset-password" title={c.resetTitle} lead={c.resetLead} icon="lock">
+      <Wait>
+        <ResetForm lang={lang} token={token} />
+      </Wait>
     </AccountShell>
   );
 }
@@ -75,7 +77,7 @@ export function ResetPage({ lang, token }: { lang: Lang; token: string }) {
 export function VerifyPage({ lang, token }: { lang: Lang; token?: string }) {
   const c = accountCopy[lang];
   return (
-    <AccountShell lang={lang} path="/verify-email" title={c.verifyTitle} lead={c.verifyLead} icon="mail">
+    <AccountShell lang={lang} path="/verify-email" title={c.verifyTitle} lead={c.verifyLead} icon="mail" showAccountShortcut={false}>
       <Wait>
         <VerifyPanel lang={lang} token={token} />
       </Wait>

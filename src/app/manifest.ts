@@ -5,11 +5,13 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Khidi",
     short_name: "Khidi",
     description: ka.meta.homeDescription,
     lang: "ka",
     start_url: "/",
+    scope: "/",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#4766F0",

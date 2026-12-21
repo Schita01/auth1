@@ -7,14 +7,18 @@ import type { Lang } from "@/config/site";
 import { routes } from "@/config/site";
 import { accountCopy, accountPath } from "@/content/account";
 import { accountApi } from "@/lib/account/api";
+import { useResendCooldown } from "@/lib/account/useResendCooldown";
 import type {
   AccountType,
+  AppConfig,
   Entitlement,
   EntitlementStatus,
   InvitationInfo,
   InvitationType,
+  PaymentHistoryItem,
   PaymentRecord,
   PricingAppliedRule,
+  PricingQuote,
   SessionPayload,
 } from "@/lib/account/types";
 import { Icon } from "@/components/Icon";
@@ -221,8 +225,11 @@ export function LoginForm({ lang }: { lang: Lang }) {
         }
       }
       router.push(accountPath(lang, "/account"));
-    } catch {
-      setError(copy.badLogin);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "RATE_LIMITED") setError(copy.rateLimited);
+      else if (code === "ACCOUNT_SUSPENDED") setError(copy.accountSuspended);
+      else setError(copy.badLogin);
       setBusy(false);
     }
   }
@@ -292,23 +299,47 @@ export function RegisterForm({ lang }: { lang: Lang }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [inviteInfo, setInviteInfo] = useState<InvitationInfo | null>(null);
+  const [inviteNotFound, setInviteNotFound] = useState(false);
   const [emailLocked, setEmailLocked] = useState(false);
+  const [registrationEnabled, setRegistrationEnabled] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    void accountApi.getAppConfig(lang).then((cfg) => {
+      if (active) setRegistrationEnabled(cfg.registrationEnabled);
+    });
+    return () => {
+      active = false;
+    };
+  }, [lang]);
 
   useEffect(() => {
     if (!invite) return;
-    void accountApi.invitation(invite).then((info) => {
-      setInviteInfo(info);
-      if (info.intendedEmail) {
-        setEmail(info.intendedEmail);
-        setEmailLocked(true);
-      }
-    });
+    let active = true;
+    void accountApi
+      .invitation(invite)
+      .then((info) => {
+        if (!active) return;
+        setInviteInfo(info);
+        if (info.intendedEmail) {
+          setEmail(info.intendedEmail);
+          setEmailLocked(true);
+        }
+      })
+      .catch(() => {
+        if (active) setInviteNotFound(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [invite]);
 
   const inviteNoPayment =
     inviteInfo?.type === "complimentary" ||
     inviteInfo?.type === "organization_prepaid" ||
     inviteInfo?.type === "organization_pay_per_activation";
+
+  const signupBlocked = !registrationEnabled && !inviteInfo?.valid;
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -323,18 +354,27 @@ export function RegisterForm({ lang }: { lang: Lang }) {
     }
     setBusy(true);
     try {
-      await accountApi.register({ name, email, password, inviteToken: invite || undefined, source });
+      await accountApi.register({ name, email, password, inviteToken: invite || undefined, source, lang });
       router.push(accountPath(lang, "/verify-email"));
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "INTENDED_EMAIL_MISMATCH") setError(copy.intendedEmailMismatch);
-      else setError(copy.badLogin);
+      else if (code === "EMAIL_ALREADY_EXISTS") setError(copy.emailExists);
+      else if (code === "REGISTRATION_DISABLED") setError(copy.registrationDisabled);
+      else if (code === "INVITATION_INVALID") setError(copy.inviteInvalid);
+      else if (code === "ACTIVATIONS_BLOCKED") setError(copy.inviteBlocked);
+      else if (code === "WEAK_PASSWORD") setError(copy.weakPassword);
+      else if (code === "TERMS_NOT_ACCEPTED") setError(copy.needTerms);
+      else if (code === "RATE_LIMITED") setError(copy.rateLimited);
+      else setError(copy.requestFailed);
       setBusy(false);
     }
   }
 
   return (
     <form className="account-form" method="post" onSubmit={(event) => void onSubmit(event)}>
+      {signupBlocked ? <AlertBox tone="error">{copy.registrationDisabled}</AlertBox> : null}
+      {inviteNotFound ? <AlertBox tone="error">{copy.inviteInvalid}</AlertBox> : null}
       {inviteInfo?.valid && !inviteInfo.used ? (
         <AlertBox tone="info">
           <p>
@@ -424,7 +464,7 @@ export function RegisterForm({ lang }: { lang: Lang }) {
 
       {error ? <AlertBox tone="error">{error}</AlertBox> : null}
 
-      <button className="button account-submit" type="submit" disabled={busy || inviteInfo?.used === true}>
+      <button className="button account-submit" type="submit" disabled={busy || inviteInfo?.used === true || signupBlocked}>
         {busy ? copy.creating : copy.create}
       </button>
 
@@ -446,14 +486,22 @@ export function ForgotForm({ lang }: { lang: Lang }) {
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    setError("");
     setBusy(true);
-    await accountApi.forgot(email);
-    setBusy(false);
-    setSent(true);
+    try {
+      await accountApi.forgot(email, lang);
+      setSent(true);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setError(code === "RATE_LIMITED" ? copy.rateLimited : copy.requestFailed);
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (sent) {
@@ -484,6 +532,8 @@ export function ForgotForm({ lang }: { lang: Lang }) {
         />
       </div>
 
+      {error ? <AlertBox tone="error">{error}</AlertBox> : null}
+
       <button className="button account-submit" type="submit" disabled={busy}>
         {busy ? copy.sending : copy.sendReset}
       </button>
@@ -501,6 +551,7 @@ export function ChangePasswordForm({ lang }: { lang: Lang }) {
   const copy = copyOf(lang);
   const router = useRouter();
   const session = useSyncExternalStore(accountApi.subscribeSession, accountApi.session, () => null);
+  const ready = useSyncExternalStore(accountApi.subscribeSession, accountApi.sessionReady, () => false);
   const currentId = useId();
   const passwordId = useId();
   const confirmId = useId();
@@ -510,6 +561,15 @@ export function ChangePasswordForm({ lang }: { lang: Lang }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  if (!ready) {
+    return (
+      <div className="account-skeleton" aria-busy="true">
+        <span />
+        <span />
+      </div>
+    );
+  }
 
   if (!session) {
     return (
@@ -542,8 +602,9 @@ export function ChangePasswordForm({ lang }: { lang: Lang }) {
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "INVALID_CURRENT_PASSWORD") setError(copy.badCurrentPassword);
-      else if (code === "NOT_SIGNED_IN") router.push(accountPath(lang, "/login"));
-      else setError(copy.badCurrentPassword);
+      else if (code === "WEAK_PASSWORD") setError(copy.weakPassword);
+      else if (code === "NOT_SIGNED_IN" || code === "SESSION_EXPIRED") router.push(accountPath(lang, "/login"));
+      else setError(copy.requestFailed);
     } finally {
       setBusy(false);
     }
@@ -607,8 +668,10 @@ export function ChangePasswordForm({ lang }: { lang: Lang }) {
   );
 }
 
-export function ResetForm({ lang, token }: { lang: Lang; token: string }) {
+export function ResetForm({ lang, token }: { lang: Lang; token?: string }) {
   const copy = copyOf(lang);
+  const params = useSearchParams();
+  const resolvedToken = token || params.get("token") || "";
   const passwordId = useId();
   const [password, setPassword] = useState("");
   const [done, setDone] = useState(false);
@@ -617,12 +680,24 @@ export function ResetForm({ lang, token }: { lang: Lang; token: string }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!resolvedToken) {
+      setError(copy.verifyFail);
+      return;
+    }
     setError("");
     setBusy(true);
-    const ok = await accountApi.reset(token, password);
-    setBusy(false);
-    if (!ok) setError(copy.verifyFail);
-    else setDone(true);
+    try {
+      const ok = await accountApi.reset(resolvedToken, password);
+      if (!ok) setError(copy.verifyFail);
+      else setDone(true);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "WEAK_PASSWORD") setError(copy.weakPassword);
+      else if (code === "RATE_LIMITED") setError(copy.rateLimited);
+      else setError(copy.verifyFail);
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (done) {
@@ -659,42 +734,108 @@ export function ResetForm({ lang, token }: { lang: Lang; token: string }) {
   );
 }
 
+const VERIFY_RESEND_COOLDOWN_KEY = "khidi_verify_resend_until";
+
 export function VerifyPanel({ lang, token }: { lang: Lang; token?: string }) {
   const copy = copyOf(lang);
+  const router = useRouter();
   const params = useSearchParams();
   const value = token || params.get("token") || "";
   const [state, setState] = useState<"idle" | "checking" | "ok" | "bad">(value ? "checking" : "idle");
+  const [verifiedNextStep, setVerifiedNextStep] = useState<"payment" | "account" | null>(null);
   const session = useSyncExternalStore(accountApi.subscribeSession, accountApi.session, () => null);
+  const emailId = useId();
+  const [resendEmailInput, setResendEmailInput] = useState<string | null>(null);
+  const resendEmail = resendEmailInput ?? (session?.user.email || accountApi.readPendingVerifyEmail());
+  const [resending, setResending] = useState(false);
+  const [resendNote, setResendNote] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const resendCooldown = useResendCooldown(VERIFY_RESEND_COOLDOWN_KEY);
 
   useEffect(() => {
     if (!value) return;
     let active = true;
-    void accountApi.verify(value).then((ok) => {
-      if (active) setState(ok ? "ok" : "bad");
-    });
+    void accountApi
+      .verify(value)
+      .then((res) => {
+        if (!active) return;
+        setState(res.ok ? "ok" : "bad");
+        setVerifiedNextStep(res.nextStep ?? null);
+        if (res.ok && accountApi.session()) {
+          router.replace(accountPath(lang, "/account"));
+        }
+      })
+      .catch(() => {
+        if (active) setState("bad");
+      });
     return () => {
       active = false;
     };
-  }, [value]);
+  }, [value, lang, router]);
+
+  async function onResend(event: FormEvent) {
+    event.preventDefault();
+    if (!resendEmail.trim() || resendCooldown.active) return;
+    setResending(true);
+    setResendNote(null);
+    try {
+      await accountApi.resendVerification(resendEmail.trim(), lang);
+      setResendNote({ tone: "success", text: copy.resendDone });
+      resendCooldown.start();
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setResendNote({ tone: "error", text: code === "RATE_LIMITED" ? copy.resendCooldown : copy.requestFailed });
+      if (code === "RATE_LIMITED") {
+        resendCooldown.start();
+      }
+    } finally {
+      setResending(false);
+    }
+  }
+
+  const resendLabel = resending ? (
+    copy.resending
+  ) : resendCooldown.active ? (
+    <span className="resend-cooldown-label">
+      <span>{copy.resendWait}</span>
+      <span className="resend-cooldown-digits">{resendCooldown.timeLabel}</span>
+    </span>
+  ) : (
+    copy.resendVerification
+  );
 
   if (!value && state === "idle") {
     return (
       <div className="account-stack">
         <AlertBox tone="info">{copy.verifySent}</AlertBox>
-        <div className="account-actions-row">
-          <Link className="button button-secondary" href={accountPath(lang, "/account")}>
-            {copy.goToAccount}
-          </Link>
-        </div>
+        <form className="account-form" onSubmit={(e) => void onResend(e)}>
+          <div className="field">
+            <label htmlFor={emailId}>{copy.email}</label>
+            <input
+              id={emailId}
+              type="email"
+              value={resendEmail}
+              onChange={(e) => setResendEmailInput(e.target.value)}
+              placeholder={copy.emailPlaceholder}
+              required
+            />
+          </div>
+          {resendNote ? <AlertBox tone={resendNote.tone}>{resendNote.text}</AlertBox> : null}
+          <div className="account-actions-row">
+            <button type="submit" className="button button-secondary" disabled={resending || resendCooldown.active}>
+              {resendLabel}
+            </button>
+          </div>
+        </form>
       </div>
     );
   }
 
   if (state === "ok") {
     const skipPayment =
-      session &&
-      session.entitlement.status === "active" &&
-      (session.entitlement.source === "complimentary" || session.entitlement.source === "organization");
+      verifiedNextStep === "account" ||
+      (session &&
+        session.entitlement.status === "active" &&
+        (session.entitlement.source === "complimentary" || session.entitlement.source === "organization"));
     return (
       <div className="account-stack">
         <AlertBox tone="success">{skipPayment ? copy.verifiedNoPayment : copy.verified}</AlertBox>
@@ -722,11 +863,28 @@ export function VerifyPanel({ lang, token }: { lang: Lang; token?: string }) {
     return (
       <div className="account-stack">
         <AlertBox tone="error">{copy.verifyFail}</AlertBox>
-        <div className="account-actions-row">
-          <Link className="button button-secondary" href={accountPath(lang, "/login")}>
-            {copy.backToLogin}
-          </Link>
-        </div>
+        <form className="account-form" onSubmit={(e) => void onResend(e)}>
+          <div className="field">
+            <label htmlFor={emailId}>{copy.email}</label>
+            <input
+              id={emailId}
+              type="email"
+              value={resendEmail}
+              onChange={(e) => setResendEmailInput(e.target.value)}
+              placeholder={copy.emailPlaceholder}
+              required
+            />
+          </div>
+          {resendNote ? <AlertBox tone={resendNote.tone}>{resendNote.text}</AlertBox> : null}
+          <div className="account-actions-row">
+            <button type="submit" className="button" disabled={resending || resendCooldown.active}>
+              {resendLabel}
+            </button>
+            <Link className="button button-secondary" href={accountPath(lang, "/login")}>
+              {copy.backToLogin}
+            </Link>
+          </div>
+        </form>
       </div>
     );
   }
@@ -744,11 +902,65 @@ export function PaymentPanel({ lang, purpose }: { lang: Lang; purpose: "register
   const copy = copyOf(lang);
   const router = useRouter();
   const session = useSyncExternalStore(accountApi.subscribeSession, accountApi.session, () => null);
-  const quote = accountApi.quotePricing(session?.user.email ?? "");
+  const ready = useSyncExternalStore(accountApi.subscribeSession, accountApi.sessionReady, () => false);
+  const [quote, setQuote] = useState<PricingQuote>(() => accountApi.quotePricing(session?.user.email ?? ""));
+  const [config, setConfig] = useState<AppConfig | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copiedCard, setCopiedCard] = useState<string | null>(null);
   const flittMode = accountApi.flittEnabled();
+
+  useEffect(() => {
+    let active = true;
+    void accountApi.getAppConfig(lang).then((cfg) => {
+      if (active) setConfig(cfg);
+    });
+    return () => {
+      active = false;
+    };
+  }, [lang]);
+
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    void accountApi
+      .fetchPricingQuote(purpose)
+      .then((liveQuote) => {
+        if (active) setQuote(liveQuote);
+      })
+      .catch(() => {
+        if (active) setQuote(accountApi.quotePricing(session.user.email));
+      });
+    return () => {
+      active = false;
+    };
+  }, [purpose, session]);
+
+  if (!ready) {
+    return (
+      <div className="account-skeleton" aria-busy="true">
+        <span />
+        <span />
+      </div>
+    );
+  }
+
+  if (!session && !accountApi.mockEnabled() && !flittMode) {
+    return (
+      <div className="account-empty">
+        <h2>{copy.notSignedInTitle}</h2>
+        <p>{copy.notSignedInBody}</p>
+        <div className="account-actions-row">
+          <Link className="button" href={accountPath(lang, "/login")}>
+            {copy.login}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const paymentsDisabled = config?.paymentsEnabled === false;
+  const durationLabel = quote.accessDurationLabel || copy.planPeriod;
   const payLabel =
     lang === "ka"
       ? `გადახდა Flitt-ით — ${formatMoney(quote.finalAmount, quote.currency)}`
@@ -764,8 +976,12 @@ export function PaymentPanel({ lang, purpose }: { lang: Lang; purpose: "register
         return;
       }
       router.push(`${accountPath(lang, "/payment/pending")}?id=${encodeURIComponent(payment.id)}`);
-    } catch {
-      setError(copy.payError);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "PAYMENTS_DISABLED") setError(copy.paymentsDisabled);
+      else if (code === "EMAIL_NOT_VERIFIED") setError(copy.emailNotVerified);
+      else if (code === "ACCOUNT_SUSPENDED") setError(copy.accountSuspended);
+      else setError(copy.payError);
       setBusy(false);
     }
   }
@@ -782,7 +998,7 @@ export function PaymentPanel({ lang, purpose }: { lang: Lang; purpose: "register
         <div className="plan-summary-top">
           <div>
             <p className="plan-title">{copy.planTitle}</p>
-            <p className="plan-period">{copy.planPeriod}</p>
+            <p className="plan-period">{durationLabel}</p>
           </div>
           <p className="plan-price">{formatMoney(quote.finalAmount, quote.currency)}</p>
         </div>
@@ -806,9 +1022,15 @@ export function PaymentPanel({ lang, purpose }: { lang: Lang; purpose: "register
 
       <AlertBox tone="info">{copy.payHint}</AlertBox>
 
+      {paymentsDisabled ? <AlertBox tone="error">{copy.paymentsDisabled}</AlertBox> : null}
       {error ? <AlertBox tone="error">{error}</AlertBox> : null}
 
-      <button className="button account-submit" type="button" disabled={busy || quote.finalAmount <= 0} onClick={() => void start()}>
+      <button
+        className="button account-submit"
+        type="button"
+        disabled={busy || paymentsDisabled || quote.finalAmount <= 0}
+        onClick={() => void start()}
+      >
         <Icon name="card" size={18} />
         <span>{busy ? copy.payStarting : payLabel}</span>
       </button>
@@ -1058,9 +1280,44 @@ export function AccountPanel({ lang }: { lang: Lang }) {
   const copy = copyOf(lang);
   const router = useRouter();
   const session = useSyncExternalStore(accountApi.subscribeSession, accountApi.session, () => null);
-  const history = session ? accountApi.history() : [];
+  const ready = useSyncExternalStore(accountApi.subscribeSession, accountApi.sessionReady, () => false);
+  const [historyState, setHistoryState] = useState<{ userId: string | null; items: PaymentHistoryItem[] }>(() => ({
+    userId: session?.user.id ?? null,
+    items: session ? accountApi.history() : [],
+  }));
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendNote, setResendNote] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const sessionUserId = session?.user.id ?? null;
+
+  useEffect(() => {
+    if (!sessionUserId) return;
+    let active = true;
+    void accountApi.getEntitlement();
+    void accountApi
+      .fetchHistory()
+      .then((items) => {
+        if (active) setHistoryState({ userId: sessionUserId, items });
+      })
+      .catch(() => {
+        if (active) setHistoryState({ userId: sessionUserId, items: [] });
+      });
+    return () => {
+      active = false;
+    };
+  }, [sessionUserId]);
+
+  const history = sessionUserId && historyState.userId === sessionUserId ? historyState.items : [];
+
+  if (!ready) {
+    return (
+      <div className="account-skeleton" aria-busy="true">
+        <span />
+        <span />
+      </div>
+    );
+  }
 
   if (!session) {
     return (
@@ -1137,6 +1394,27 @@ export function AccountPanel({ lang }: { lang: Lang }) {
       ) : null}
 
       <div className="account-actions-row">
+        {session.entitlement.status === "pending_verification" ? (
+          <button
+            type="button"
+            className="button"
+            disabled={resending}
+            onClick={() => {
+              setResending(true);
+              setResendNote(null);
+              void accountApi
+                .resendVerification(session.user.email, lang)
+                .then(() => setResendNote({ tone: "success", text: copy.resendDone }))
+                .catch((err) => {
+                  const code = err instanceof Error ? err.message : "";
+                  setResendNote({ tone: "error", text: code === "RATE_LIMITED" ? copy.resendCooldown : copy.requestFailed });
+                })
+                .finally(() => setResending(false));
+            }}
+          >
+            {resending ? copy.resending : copy.resendVerification}
+          </button>
+        ) : null}
         {showBilling ? (
           <Link className="button" href={accountPath(lang, needsPayment ? "/payment" : "/renew")}>
             <Icon name="card" size={18} />
@@ -1151,6 +1429,7 @@ export function AccountPanel({ lang }: { lang: Lang }) {
           <span>{copy.logout}</span>
         </button>
       </div>
+      {resendNote ? <AlertBox tone={resendNote.tone}>{resendNote.text}</AlertBox> : null}
 
       <AccountConfirm
         lang={lang}
@@ -1172,6 +1451,8 @@ export function AccountPanel({ lang }: { lang: Lang }) {
         body={copy.deleteAccountBody}
         confirmLabel={copy.deleteAccountConfirm}
         destructive
+        loading={deleting}
+        loadingLabel={copy.deletingAccount}
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           setDeleting(true);
@@ -1246,7 +1527,26 @@ export function InvitePanel({ lang, token }: { lang: Lang; token: string }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    void accountApi.invitation(token).then(setInfo);
+    let active = true;
+    void accountApi
+      .invitation(token)
+      .then((res) => {
+        if (active) setInfo(res);
+      })
+      .catch(() => {
+        if (active) {
+          setInfo({
+            token,
+            valid: false,
+            expired: true,
+            organizationName: "",
+            activationsBlocked: false,
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, [token]);
 
   async function acceptInvite() {
@@ -1258,6 +1558,8 @@ export function InvitePanel({ lang, token }: { lang: Lang; token: string }) {
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "INTENDED_EMAIL_MISMATCH") setError(copy.intendedEmailMismatch);
+      else if (code === "EMAIL_NOT_VERIFIED") setError(copy.emailNotVerified);
+      else if (code === "ACTIVATIONS_BLOCKED") setError(copy.inviteBlocked);
       else setError(copy.inviteInvalid);
       setBusy(false);
     }

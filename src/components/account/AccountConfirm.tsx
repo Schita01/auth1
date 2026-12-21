@@ -12,11 +12,24 @@ type Props = {
   body: string;
   confirmLabel: string;
   destructive?: boolean;
+  loading?: boolean;
+  loadingLabel?: string;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
-export function AccountConfirm({ lang, open, title, body, confirmLabel, destructive, onCancel, onConfirm }: Props) {
+export function AccountConfirm({
+  lang,
+  open,
+  title,
+  body,
+  confirmLabel,
+  destructive,
+  loading = false,
+  loadingLabel,
+  onCancel,
+  onConfirm,
+}: Props) {
   const titleId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const copy = accountCopy[lang];
@@ -25,16 +38,16 @@ export function AccountConfirm({ lang, open, title, body, confirmLabel, destruct
     if (!open) return;
     cancelRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape" && !loading) onCancel();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
+  }, [open, loading, onCancel]);
 
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="account-overlay" onClick={onCancel}>
+    <div className="account-overlay" onClick={loading ? undefined : onCancel}>
       <div
         className="account-confirm"
         role="dialog"
@@ -45,11 +58,18 @@ export function AccountConfirm({ lang, open, title, body, confirmLabel, destruct
         <h2 id={titleId}>{title}</h2>
         <p>{body}</p>
         <div className="account-confirm-actions">
-          <button ref={cancelRef} className="button button-secondary" type="button" onClick={onCancel}>
+          <button ref={cancelRef} className="button button-secondary" type="button" disabled={loading} onClick={onCancel}>
             {copy.cancel}
           </button>
-          <button className={`button${destructive ? " is-danger" : ""}`} type="button" onClick={onConfirm}>
-            {confirmLabel}
+          <button
+            className={`button${destructive ? " is-danger" : ""}`}
+            type="button"
+            disabled={loading}
+            aria-busy={loading}
+            onClick={onConfirm}
+          >
+            {loading ? <span className="btn-spinner" aria-hidden="true" /> : null}
+            <span>{loading ? (loadingLabel ?? confirmLabel) : confirmLabel}</span>
           </button>
         </div>
       </div>

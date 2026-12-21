@@ -39,6 +39,8 @@ export const en = {
     otherLangLabel: "Switch to Georgian",
     account: "Sign in or account",
     accountSignedIn: "My account",
+    register: "Register",
+    login: "Sign in",
     cta: "Download",
     downloadTitle: "Download the app",
     close: "Close",

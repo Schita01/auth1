@@ -43,6 +43,8 @@ export const ka: Dict = {
     otherLangLabel: "Switch to English",
     account: "შესვლა და ანგარიში",
     accountSignedIn: "ჩემი ანგარიში",
+    register: "რეგისტრაცია",
+    login: "ავტორიზაცია",
     cta: "ჩამოტვირთე",
     downloadTitle: "ჩამოტვირთე აპლიკაცია",
     close: "დახურვა",

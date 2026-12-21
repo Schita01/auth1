@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { routes, site, type Lang } from "@/config/site";
 import { getDict } from "@/content";
+import { CurrentYear } from "./CurrentYear";
 import { LogoMark } from "./Logo";
 
 export function Footer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const r = routes[lang];
   const other = lang === "ka" ? "en" : "ka";
-  const year = new Date().getFullYear();
+  const buildYear = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
@@ -31,7 +32,7 @@ export function Footer({ lang }: { lang: Lang }) {
         </div>
 
         <p className="footer-bottom">
-          © {year} {site.name}. {t.footer.rights}
+          © <CurrentYear fallback={buildYear} /> {site.name}. {t.footer.rights}
         </p>
       </div>
     </footer>

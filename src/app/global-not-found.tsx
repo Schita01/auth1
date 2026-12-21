@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { RootShell } from "@/components/layout/RootShell";
 import { LogoMark } from "@/components/layout/Logo";
 import { routes, site } from "@/config/site";
+import { siteIcons } from "@/lib/seo";
 
 export { viewport } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: `404 · ${site.name}`,
   robots: { index: false },
+  icons: siteIcons,
+  manifest: "/manifest.webmanifest",
 };
 
 export default function GlobalNotFound() {

@@ -28,6 +28,7 @@ jobs:
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_SITE_URL: https://khidi.online.ge
+          NEXT_PUBLIC_API_URL: https://api.khidi.online.ge
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

@@ -26,23 +26,45 @@ function isAccountRoute(pathname: string): boolean {
   return ACCOUNT_SEGMENTS.some((prefix) => clean === prefix || clean.startsWith(`${prefix}/`));
 }
 
-export function ProfileLink({ lang, label, signedInLabel }: { lang: Lang; label: string; signedInLabel: string }) {
+export function ProfileLink({
+  lang,
+  signedInLabel,
+  registerLabel,
+  loginLabel,
+}: {
+  lang: Lang;
+  signedInLabel: string;
+  registerLabel: string;
+  loginLabel: string;
+}) {
   const pathname = usePathname() ?? "";
   const session = useSyncExternalStore(accountApi.subscribeSession, accountApi.session, () => null);
-  const href = accountPath(lang, session ? "/account" : "/login");
   const active = isAccountRoute(pathname);
-  const text = session ? `${signedInLabel} (${session.user.name})` : label;
+
+  if (session) {
+    const text = `${signedInLabel} (${session.user.name})`;
+    return (
+      <Link
+        className={`pill icon-only profile-link is-signed-in${active ? " is-active" : ""}`}
+        href={accountPath(lang, "/account")}
+        aria-label={text}
+        title={text}
+        aria-current={active ? "page" : undefined}
+      >
+        <Icon name="person" size={18} />
+        <span className="profile-dot" aria-hidden="true" />
+      </Link>
+    );
+  }
 
   return (
-    <Link
-      className={`pill icon-only profile-link${active ? " is-active" : ""}${session ? " is-signed-in" : ""}`}
-      href={href}
-      aria-label={text}
-      title={text}
-      aria-current={active ? "page" : undefined}
-    >
-      <Icon name="person" size={18} />
-      {session ? <span className="profile-dot" aria-hidden="true" /> : null}
-    </Link>
+    <>
+      <Link className="button header-cta" href={accountPath(lang, "/register")}>
+        {registerLabel}
+      </Link>
+      <Link className="pill header-auth-btn" href={accountPath(lang, "/login")}>
+        {loginLabel}
+      </Link>
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Icon } from "@/components/Icon";
 import { getDict } from "@/content";
+import { WebConfigNotices } from "./WebConfigNotices";
 
 type ShellProps = {
   lang: Lang;
@@ -16,10 +17,21 @@ type ShellProps = {
   icon?: string;
   wide?: boolean;
   authTabs?: "login" | "register";
+  showAccountShortcut?: boolean;
   children: ReactNode;
 };
 
-export function AccountShell({ lang, path, title, lead, icon = "person", wide = false, authTabs, children }: ShellProps) {
+export function AccountShell({
+  lang,
+  path,
+  title,
+  lead,
+  icon = "person",
+  wide = false,
+  authTabs,
+  showAccountShortcut = true,
+  children,
+}: ShellProps) {
   const t = getDict(lang);
   const copy = accountCopy[lang];
   const other: Lang = lang === "ka" ? "en" : "ka";
@@ -52,13 +64,17 @@ export function AccountShell({ lang, path, title, lead, icon = "person", wide = 
                   {copy.register}
                 </Link>
               </div>
-            ) : (
+            ) : showAccountShortcut ? (
               <Link className="account-back" href={accountPath(lang, "/account")}>
                 <Icon name="person" size={16} />
                 <span>{copy.accountTitle}</span>
               </Link>
+            ) : (
+              <span className="account-topbar-spacer" aria-hidden="true" />
             )}
           </nav>
+
+          <WebConfigNotices lang={lang} />
 
           <section className="account-card">
             <header className="account-card-head">

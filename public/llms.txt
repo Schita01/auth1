@@ -1,6 +1,6 @@
 # Khidi (ხიდი)
 
-> Khidi is a Georgian-language AAC (augmentative and alternative communication) app made by Alika Beriashvili and Shako Chitashvili for autistic and non-verbal children and adults. Users tap pictures to build a sentence, and Khidi speaks it aloud in Georgian. It is a one-time paid app on Google Play and the App Store, with a website in Georgian and English. It is not the KHIDI nightclub in Tbilisi.
+> Khidi is a Georgian-language AAC (augmentative and alternative communication) app made by Alika Beriashvili and Shako Chitashvili for autistic and non-verbal children and adults. Users tap pictures to build a sentence, and Khidi speaks it aloud in Georgian. Individual access is offered on a 6-month renewable basis (60 GEL, one-time payment via Flitt, no auto-renewal) alongside organization and complimentary invitation access, with a bilingual website in Georgian and English. It is not the KHIDI nightclub in Tbilisi.
 
 Khidi (ხიდი) არის ქართულენოვანი ალტერნატიული კომუნიკაციის (AAC) აპლიკაცია აუტიზმის მქონე და არავერბალური ბავშვებისა და მოზრდილებისთვის. ავტორები: ალიკა ბერიაშვილი და შაკო ჭიტაშვილი.
 
@@ -13,8 +13,9 @@ Khidi (ხიდი) არის ქართულენოვანი ალ
 ## Policies
 - [Privacy policy (Georgian)](https://khidi.online.ge/privacy/)
 - [Privacy policy (English)](https://khidi.online.ge/en/privacy/)
-- [Terms (Georgian)](https://khidi.online.ge/terms/)
-- [Terms (English)](https://khidi.online.ge/en/terms/)
+- [Terms of service (Georgian)](https://khidi.online.ge/terms/)
+- [Terms of service (English)](https://khidi.online.ge/en/terms/)
 
-## Contact
-- Support email: ssa.company333@gmail.com
+## Operator & Contact
+- Operator: Individual Entrepreneur (IE) Alika Beriashvili, ID 45101037322, Village Sabue, Kvareli District, Georgia
+- Support & legal contact: ssa.company333@gmail.com

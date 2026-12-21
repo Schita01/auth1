@@ -10,6 +10,18 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+export const siteIcons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon.ico", sizes: "any" },
+    { url: "/favicon-light.png", type: "image/png" },
+    { url: "/favicon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
+    { url: "/favicon-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
+    { url: "/icon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
+    { url: "/icon-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
+  ],
+  apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+};
+
 export function pageMetadata(lang: Lang, page: PageKey): Metadata {
   const t = getDict(lang);
   const other: Lang = lang === "ka" ? "en" : "ka";
@@ -54,16 +66,7 @@ export function pageMetadata(lang: Lang, page: PageKey): Metadata {
       images: ["/og.png"],
     },
     robots: { index: true, follow: true, "max-image-preview": "large" },
-    icons: {
-      icon: [
-        { url: "/favicon-light.png", type: "image/png" },
-        { url: "/favicon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
-        { url: "/favicon-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
-        { url: "/icon-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
-        { url: "/icon-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      ],
-      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
-    },
+    icons: siteIcons,
     manifest: "/manifest.webmanifest",
     formatDetection: { telephone: false },
   };
