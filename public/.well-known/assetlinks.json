@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ge.online.khidi",
+      "sha256_cert_fingerprints": [
+        "5B:54:B3:A2:49:5B:92:47:43:AC:4F:66:89:A5:53:1D:17:05:66:54:02:3B:BA:B7:06:01:34:8F:E6:A1:E4:01"
+      ]
+    }
+  }
+]

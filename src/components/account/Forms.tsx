@@ -99,6 +99,32 @@ function complimentaryDurationLabel(lang: Lang, entitlement: Entitlement): strin
   return formatDate(entitlement.expiresAt, lang);
 }
 
+function GmailIcon() {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 22,
+        height: 22,
+        borderRadius: 6,
+        background: "#ffffff",
+        flexShrink: 0,
+      }}
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <path d="M2 6.5V18a2 2 0 0 0 2 2h2.5V11.2L2 7.8V6.5Z" fill="#4285F4" />
+        <path d="M22 6.5V18a2 2 0 0 1-2 2h-2.5V11.2L22 7.8V6.5Z" fill="#34A853" />
+        <path d="M17.5 11.2V5.3L12 9.4 6.5 5.3v5.9L12 15.3l5.5-4.1Z" fill="#EA4335" />
+        <path d="M2 6.5A2.5 2.5 0 0 1 6 4.5l.5.4v6.3L2 7.8V6.5Z" fill="#C5221F" />
+        <path d="M22 6.5a2.5 2.5 0 0 0-4-2l-.5.4v6.3L22 7.8V6.5Z" fill="#FBBC04" />
+      </svg>
+    </span>
+  );
+}
+
 function PricingBreakdown({
   lang,
   originalPrice,
@@ -824,6 +850,15 @@ export function VerifyPanel({ lang, token }: { lang: Lang; token?: string }) {
           </div>
           {resendNote ? <AlertBox tone={resendNote.tone}>{resendNote.text}</AlertBox> : null}
           <div className="account-actions-row">
+            <a
+              className="button"
+              href="https://mail.google.com/mail/u/0/#inbox"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GmailIcon />
+              <span>{copy.openGmail}</span>
+            </a>
             <button type="submit" className="button button-secondary" disabled={resending || resendCooldown.active}>
               {resendLabel}
             </button>
