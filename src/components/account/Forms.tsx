@@ -50,8 +50,13 @@ function formatMoney(amount: number, currency: string): string {
 }
 
 function accountClassification(user: SessionPayload["user"], entitlement: Entitlement): AccountType {
-  if (entitlement.source === "complimentary" || entitlement.source === "internal") return entitlement.source;
-  if (user.accountType === "complimentary" || user.accountType === "internal") return user.accountType;
+  if (entitlement.source === "internal" || user.accountType === "internal") return "internal";
+  if (
+    entitlement.status === "active" &&
+    (entitlement.source === "complimentary" || user.accountType === "complimentary")
+  ) {
+    return "complimentary";
+  }
   if (user.accountType === "organization" || entitlement.source === "organization") return "organization";
   return "individual";
 }
@@ -77,18 +82,16 @@ function pricingRuleLabel(lang: Lang, rule: PricingAppliedRule): string {
 }
 
 function isFreeAccessSession(session: SessionPayload): boolean {
-  const { user, entitlement } = session;
-  return (
-    entitlement.source === "complimentary" ||
-    entitlement.source === "internal" ||
-    user.accountType === "complimentary" ||
-    user.accountType === "internal"
-  );
+  const classification = accountClassification(session.user, session.entitlement);
+  return classification === "internal" || (classification === "complimentary" && session.entitlement.status === "active");
 }
 
 function complimentaryDurationLabel(lang: Lang, entitlement: Entitlement): string {
   const copy = copyOf(lang);
-  if (entitlement.isLifetime || (entitlement.source === "complimentary" && entitlement.expiresAt == null)) {
+  if (entitlement.status !== "active") {
+    return formatDate(entitlement.expiresAt, lang);
+  }
+  if (entitlement.isLifetime) {
     return copy.lifetimeLabel;
   }
   if (entitlement.durationLabel) return entitlement.durationLabel;
@@ -1342,7 +1345,8 @@ export function AccountPanel({ lang }: { lang: Lang }) {
   const needsPayment = session.entitlement.status === "payment_pending" || session.entitlement.status === "expired";
   const classification = accountClassification(session.user, session.entitlement);
   const complimentary = classification === "complimentary";
-  const lifetimeComplimentary = complimentary && session.entitlement.isLifetime;
+  const activeComplimentary = complimentary && session.entitlement.status === "active";
+  const lifetimeComplimentary = activeComplimentary && session.entitlement.isLifetime;
   const freeAccess = isFreeAccessSession(session);
   const showBilling = !freeAccess && (needsPayment || (!lifetimeComplimentary && session.entitlement.status === "active"));
 
@@ -1379,14 +1383,14 @@ export function AccountPanel({ lang }: { lang: Lang }) {
           <dd className="tabular">{formatDate(session.entitlement.startsAt, lang)}</dd>
         </div>
         <div className="account-kv-item">
-          <dt>{complimentary && session.entitlement.isLifetime ? copy.lifetimeLabel : copy.expires}</dt>
+          <dt>{lifetimeComplimentary ? copy.lifetimeLabel : copy.expires}</dt>
           <dd className="tabular">
-            {complimentary ? complimentaryDurationLabel(lang, session.entitlement) : formatDate(session.entitlement.expiresAt, lang)}
+            {activeComplimentary ? complimentaryDurationLabel(lang, session.entitlement) : formatDate(session.entitlement.expiresAt, lang)}
           </dd>
         </div>
       </dl>
 
-      {complimentary ? (
+      {activeComplimentary ? (
         <div className="complimentary-card">
           <p className="complimentary-card-title">{copy.complimentaryFreeAccess}</p>
           <p className="complimentary-card-body">{copy.complimentaryNotice}</p>
