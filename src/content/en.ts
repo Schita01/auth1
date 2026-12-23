@@ -20,9 +20,11 @@ export const en = {
     printDescription:
       "Print a free core word communication board with 26 everyday words. Use it when a phone or tablet is not around.",
     privacyTitle: "Privacy policy",
-    privacyDescription: "How Khidi handles your account, access, and on-device AAC data. No ads, tracking, or data sales.",
+    // DRAFT (auth/payments): privacyDescription: "How Khidi handles your account, access, and on-device AAC data. No ads, tracking, or data sales.",
+    privacyDescription: "How Khidi keeps your AAC data strictly on your device. No account, ads, tracking, or data sales.",
     termsTitle: "Terms of service",
-    termsDescription: "Terms for creating a Khidi account, activating access, and using the Khidi app and website.",
+    // DRAFT (auth/payments): termsDescription: "Terms for creating a Khidi account, activating access, and using the Khidi app and website.",
+    termsDescription: "Terms for using the Khidi mobile application and website.",
     appFeatures: [
       "Pictures and words",
       "Natural text-to-speech",
@@ -108,6 +110,95 @@ export const en = {
     rights: "All rights reserved.",
   },
 
+  privacy: {
+    title: "Privacy policy",
+    updated: "Last updated: 23 December 2026",
+    intro: [
+      "Khidi is an alternative communication (AAC) mobile application and website (https://khidi.online.ge). The service operator and Personal Data Controller is **Individual Entrepreneur (IE) Alika Beriashvili**, Identification No. **45101037322**, Legal/actual address: **Village Sabue, Kvareli District, Georgia**, Email: **ssa.company333@gmail.com**.",
+      "This Privacy Policy is prepared in accordance with the Law of Georgia on Personal Data Protection (2023) and explains how your data stays on your device and which optional features connect to external services.",
+    ],
+    sections: [
+      {
+        h: "1. Summary",
+        p: [
+          "Khidi requires no account registration, has no ads, no analytics or third-party advertising trackers, and we do not collect or sell your personal data. Everything you create inside the AAC app — communication boards, user profiles, custom buttons, photos, sentences, and app settings — stays strictly on your device.",
+        ],
+      },
+      {
+        h: "2. Information stored only on your device",
+        p: ["The following stays strictly on your device and is never uploaded to our servers:"],
+        ul: [
+          "user profiles, communication boards, custom buttons, topic folders, and sentences you create;",
+          "photos you choose to add from your device photo library;",
+          "app settings, including board and options lock preferences;",
+          "backup files you choose to export.",
+        ],
+        after: ["We cannot see, read, or recover your local AAC content or photos."],
+      },
+      {
+        h: "3. Permissions",
+        p: [
+          "Khidi asks for photo library permission only when you choose a photo to add to a button or profile. On Android, audio playback permissions are used solely to speak sentences aloud. Khidi does not access your camera, microphone, location, or contacts.",
+        ],
+      },
+      {
+        h: "4. Optional third-party services",
+        p: ["Khidi works offline. Limited data leaves your device only when you choose to use the following optional features:"],
+        ul: [
+          "**Symbol search:** search words you enter are sent to Global Symbols (https://globalsymbols.com, United Kingdom).",
+          "**Translation of search words:** search text is sent to MyMemory (Translated srl, Italy — EU/EEA).",
+          "**Backups (optional):** if you export a backup, it is saved to the location or cloud service you choose (for example Google Drive or iCloud), under that service's terms.",
+          "**Sharing:** when you share text or files, they go to the app you pick through your device's share menu, under that app's terms.",
+        ],
+        after: [
+          "These external services may receive your IP address and basic technical device details. All connections are encrypted (HTTPS/TLS). Please do not type sensitive personal details, such as names or health information, into symbol search.",
+        ],
+      },
+      {
+        h: "5. Children and special category (health) data",
+        p: [
+          "Khidi is designed to support communication for children and adults, including people with autism or speech difficulties, with assistance from a parent, caregiver, teacher, or therapist. Under Georgian law, health and diagnosis information is special category personal data. **We do not request, collect, store, or process children's personal, health, medical, or diagnosis data on our servers.** All AAC communication boards, custom buttons, photos, and sentences remain strictly on the user's device.",
+        ],
+      },
+      {
+        h: "6. Retention and deletion",
+        p: [
+          "Your AAC boards, profiles, photos, and settings stay only on your device until you delete them in the app, clear app data, or uninstall Khidi. Exported backups stay wherever you saved them until you delete them.",
+        ],
+      },
+      {
+        h: "7. Your rights and security",
+        p: [
+          "Under the Law of Georgia on Personal Data Protection, if you contact us by email for support, you have the right to access, rectify, or delete your correspondence data, and to file a complaint with the **Personal Data Protection Service of Georgia** (https://personaldata.ge). Requests are handled free of charge within 10 business days.",
+          "To protect your local data, keep your device locked, use the in-app options lock where helpful, and store exported backups safely.",
+        ],
+      },
+      {
+        h: "8. Changes",
+        p: [
+          "We may update this policy when app features or legal requirements change. The date at the top shows the latest version.",
+        ],
+      },
+      {
+        h: "9. Credits",
+        p: [
+          "Symbols: PiCom AI Realistic Symbols, from Global Symbols (https://globalsymbols.com), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).",
+        ],
+      },
+      {
+        h: "10. Contact and Data Controller details",
+        p: [
+          "Individual Entrepreneur (IE) Alika Beriashvili, Identification No. 45101037322, Legal/actual address: Village Sabue, Kvareli District, Georgia, Email: ssa.company333@gmail.com.",
+          "For questions about this privacy policy or to submit a personal data request, email us at:",
+        ],
+      },
+    ],
+  },
+
+  /* ============================================================================
+   * DRAFT (FULL AUTH + FLITT PAYMENTS PRIVACY POLICY)
+   * Uncomment this block and replace the legacy `privacy` block above to restore.
+   * ============================================================================
   privacy: {
     title: "Privacy policy",
     updated: "Last updated: 15 December 2026",
@@ -228,7 +319,109 @@ export const en = {
       },
     ],
   },
+  ============================================================================ */
 
+  terms: {
+    title: "Terms of service",
+    updated: "Last updated: 23 December 2026",
+    intro: [
+      "These Terms of Service govern your use of the Khidi mobile application and website (https://khidi.online.ge), operated by **Individual Entrepreneur (IE) Alika Beriashvili**, Identification No. **45101037322**, Legal/actual address: **Village Sabue, Kvareli District, Georgia**, Email: **ssa.company333@gmail.com** (\"we\", \"us\", \"Operator\").",
+      "By installing or using Khidi, you agree to these Terms. If you set up Khidi for a child or another person, you confirm that you are at least 18 years old and have authority to accept these Terms on their behalf. Our Privacy Policy explains how data is stored and handled.",
+    ],
+    sections: [
+      {
+        h: "1. Access and licence",
+        p: [
+          "Khidi runs directly on your device with no account registration or in-app payment required. We grant you a **limited, personal, non-exclusive, non-transferable licence** to use Khidi on devices you own or control under these Terms.",
+        ],
+      },
+      {
+        h: "2. App stores",
+        p: [
+          "These Terms are between you and Individual Entrepreneur Alika Beriashvili (ID No. 45101037322) only, not Google Play, Apple, or any other app store from which you downloaded Khidi. The app store is not responsible for Khidi or its content, has no duty to provide maintenance or support for it, and has no warranty obligation beyond what its own store terms require. The app store is not responsible for any claims relating to Khidi, including product liability, legal compliance, or intellectual property claims; we handle these as set out in these Terms. You confirm that you are not located in a country subject to a government embargo or designated as supporting terrorism, and that you are not on any government list of prohibited or restricted parties. The app store and its subsidiaries are third-party beneficiaries of these Terms and may enforce them against you. Nothing in this section excludes or limits mandatory consumer rights or liability for intent or gross negligence under Georgian law.",
+        ],
+      },
+      {
+        h: "3. Intellectual property",
+        p: [
+          "Khidi — including the app, website, design, software, Georgian voice and vocabulary assets, and original content — was created by Alika Beriashvili and Shako Chitashvili and is protected by applicable intellectual property laws. You may not copy, modify, reverse engineer, resell, or redistribute Khidi or any part of it, except where the law allows. The PiCom symbols are licensed separately (section 4).",
+        ],
+      },
+      {
+        h: "4. PiCom symbols",
+        p: [
+          "Symbols in Khidi are PiCom AI Realistic Symbols from Global Symbols (https://globalsymbols.com), licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). That licence lets anyone use and share the symbols, including commercially, if they credit PiCom and Global Symbols, and requires changed symbols to be shared under the same licence. These Terms do not limit that licence.",
+        ],
+      },
+      {
+        h: "5. Your content",
+        p: [
+          "Communication boards, profiles, custom buttons, and photos you add to Khidi stay yours and stay on your device. Make sure you have the right to use any photos you add, especially photos of other people.",
+        ],
+      },
+      {
+        h: "6. Outside services",
+        p: [
+          "Some optional features connect to independent third-party services, including Global Symbols (symbol search), MyMemory (search word translation), and, if you choose, a cloud storage service or app for backups and sharing. We do not control those independent services; please review automatic translations and symbol search results before use.",
+        ],
+      },
+      {
+        h: "7. Not a medical device",
+        p: [
+          "Khidi is a communication aid. It is not a medical device, and it does not replace a speech and language therapist, doctor, or other professional. Do not rely on Khidi as the only way to ask for help in an emergency. Devices can fail, so keep another way to reach emergency services (112 in Georgia).",
+        ],
+      },
+      {
+        h: "8. Acceptable use",
+        p: [
+          "Use Khidi lawfully. Do not use Khidi to harm or harass others, or abuse the outside services it connects to.",
+        ],
+      },
+      {
+        h: "9. Local data and backups",
+        p: [
+          "Your local AAC content, photos, and settings are kept only on your device and in any backup you export. Uninstalling the app, clearing app data, or losing the device can erase local data, and we cannot recover it. Please make regular backups of your boards.",
+        ],
+      },
+      {
+        h: "10. Updates and availability",
+        p: [
+          "We may periodically update or improve Khidi. While we strive to keep Khidi reliable, we do not guarantee completely error-free operation.",
+        ],
+      },
+      {
+        h: "11. Warranties and liability",
+        p: [
+          "Subject to mandatory provisions of the Civil Code of Georgia and the Law of Georgia on the Protection of Consumer Rights — which cannot be excluded or limited, including liability for **intent or gross negligence** — Khidi is otherwise provided \"as is\" to the maximum extent permitted by law.",
+          "Within those statutory limits, we are not liable for indirect or consequential loss, loss of local device data where backups were not kept, or harm resulting from relying on Khidi outside its intended purpose.",
+        ],
+      },
+      {
+        h: "12. Governing law and disputes",
+        p: [
+          "These Terms are governed by the laws of Georgia. Please contact us first by email so we can resolve any issue promptly. Any unresolved dispute shall be submitted to the **courts of Georgia**, unless mandatory law in your jurisdiction requires otherwise.",
+        ],
+      },
+      {
+        h: "13. Changes",
+        p: [
+          "We may update these Terms. The date at the top shows the latest version. Continuing to use Khidi after updated Terms take effect means you accept them.",
+        ],
+      },
+      {
+        h: "14. Contact and Data Controller details",
+        p: [
+          "Individual Entrepreneur (IE) Alika Beriashvili, Identification No. 45101037322, Legal/actual address: Village Sabue, Kvareli District, Georgia, Email: ssa.company333@gmail.com.",
+          "For questions or support regarding these Terms, email us at:",
+        ],
+      },
+    ],
+  },
+
+  /* ============================================================================
+   * DRAFT (FULL AUTH + FLITT PAYMENTS TERMS OF SERVICE)
+   * Uncomment this block and replace the legacy `terms` block above to restore.
+   * ============================================================================
   terms: {
     title: "Terms of service",
     updated: "Last updated: 15 December 2026",
@@ -347,6 +540,7 @@ export const en = {
       },
     ],
   },
+  ============================================================================ */
 
   words: {
     I: "I", you: "you", want: "want", more: "more", stop: "stop", go: "go",
