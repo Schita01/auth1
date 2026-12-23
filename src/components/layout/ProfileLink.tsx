@@ -57,6 +57,12 @@ export function ProfileLink({
     );
   }
 
+  // DRAFT (legacy mode): hide Register / Sign in in the desktop navbar.
+  // Uncomment the block below to restore the auth buttons.
+  void registerLabel;
+  void loginLabel;
+  return null;
+  /*
   return (
     <>
       <Link className="button header-cta" href={accountPath(lang, "/register")}>
@@ -67,4 +73,5 @@ export function ProfileLink({
       </Link>
     </>
   );
+  */
 }

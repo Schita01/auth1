@@ -139,6 +139,10 @@ export function MobileMenu({
                       </span>
                     </Link>
                   ) : (
+                    // DRAFT (legacy mode): hide Register / Sign in in the mobile navbar.
+                    // Uncomment the block below to restore the auth buttons.
+                    null
+                    /*
                     <div className="mobile-drawer-auth">
                       <Link
                         className="button mobile-drawer-btn"
@@ -155,6 +159,7 @@ export function MobileMenu({
                         {loginLabel}
                       </Link>
                     </div>
+                    */
                   )}
                 </nav>
               </aside>
